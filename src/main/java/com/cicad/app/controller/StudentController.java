@@ -1,9 +1,15 @@
 package com.cicad.app.controller;
 
+import com.cicad.app.common.Test8DTO;
 import com.cicad.app.entities.Student;
 import com.cicad.app.service.StudentService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.Serializable;
+import java.util.Collection;
+import java.util.Map;
 
 @RestController
 @RequestMapping("api/student")
@@ -22,4 +28,8 @@ public class StudentController {
 		return studentService.create(sourceStudent);
 	}
 
+    @RequestMapping(method = RequestMethod.PUT)
+    public Object update(@RequestBody Student sourceStudent) {
+        return studentService.update(sourceStudent);
+    }
 }

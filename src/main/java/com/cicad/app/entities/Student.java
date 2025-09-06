@@ -1,10 +1,12 @@
 package com.cicad.app.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Table(name = "STUDENTS")
@@ -32,7 +34,11 @@ public class Student implements Serializable {
 
 	@ManyToOne
 	@JoinColumn(name = "PROGRAM_ID")
+    @JsonIgnoreProperties({"students"})
 	private Program program;
+
+    @OneToMany(mappedBy = "student")
+    private List<StudentCourses> studentCourses;
 
 	public Integer getId() {
 		return id;
@@ -81,4 +87,8 @@ public class Student implements Serializable {
 	public void setProgram(Program program) {
 		this.program = program;
 	}
+
+    public List<StudentCourses> getStudentCourses() { return studentCourses; }
+
+    public void setStudentCourses(List<StudentCourses> studentCourses) {  this.studentCourses = studentCourses; }
 }

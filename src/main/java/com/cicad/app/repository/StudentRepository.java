@@ -22,5 +22,10 @@ public class StudentRepository {
 		return actualStudent;
 	}
 
+    public Student update(Student actualStudent) {
+        entityManager.merge(actualStudent);
+        return actualStudent;
+    }
+
 
 }

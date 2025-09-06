@@ -16,7 +16,6 @@ public class StudentService {
 	private StudentRepository studentRepository;
 
 	public Student get(Integer id) {
-		// do other stuff
 		return studentRepository.get(id);
 	}
 
@@ -28,7 +27,25 @@ public class StudentService {
 				&& sourceStudent.getDateOfBirth().isBefore(LocalDate.now())) {
 			actualStudent.setDateOfBirth(sourceStudent.getDateOfBirth());
 		}
+        if (sourceStudent.getGpa() != null && sourceStudent.getGpa() >= 0 && sourceStudent.getGpa() <= 5) {
+            actualStudent.setGpa(sourceStudent.getGpa());
+        }
+        actualStudent.setProgram(sourceStudent.getProgram());
+        actualStudent.setStudentCourses(sourceStudent.getStudentCourses());
 		return studentRepository.create(actualStudent);
 	}
+
+    public Student update(Student sourceStudent) {
+       Student existingStudent = studentRepository.get(sourceStudent.getId());
+       if (existingStudent != null) {
+            existingStudent.setFirstName(sourceStudent.getFirstName());
+            existingStudent.setLastName(sourceStudent.getLastName());
+            existingStudent.setDateOfBirth(sourceStudent.getDateOfBirth());
+            existingStudent.setGpa(sourceStudent.getGpa());
+            existingStudent.setProgram(sourceStudent.getProgram());
+            existingStudent.setStudentCourses(sourceStudent.getStudentCourses());
+       }
+       return studentRepository.update(existingStudent);
+    }
 
 }
