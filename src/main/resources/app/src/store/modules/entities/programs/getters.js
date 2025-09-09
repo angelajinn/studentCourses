@@ -1,6 +1,6 @@
 export default {
     getAllPrograms(state) {
-        console.log("TEST");
+        console.log("PROGRAMS RETRIEVED");
         return state.allPrograms
     }
 }

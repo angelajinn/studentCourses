@@ -38,7 +38,8 @@ public class Student implements Serializable {
 	private Program program;
 
     @OneToMany(mappedBy = "student")
-    private List<StudentCourses> studentCourses;
+    @JsonIgnoreProperties({"student"})
+    private List<StudentCourses> courses;
 
 	public Integer getId() {
 		return id;
@@ -88,7 +89,7 @@ public class Student implements Serializable {
 		this.program = program;
 	}
 
-    public List<StudentCourses> getStudentCourses() { return studentCourses; }
+    public List<StudentCourses> getCourses() { return courses; }
 
-    public void setStudentCourses(List<StudentCourses> studentCourses) {  this.studentCourses = studentCourses; }
+    public void setCourses(List<StudentCourses> courses) {  this.courses = courses; }
 }

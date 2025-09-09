@@ -15,10 +15,12 @@ public class ProgramRepository {
     @PersistenceContext
     private EntityManager entityManager;
 
-    public Program get(Integer id) { return entityManager.find(Program.class, id); }
+    public Program get(Integer id) {
+        return entityManager.find(Program.class, id);
+    }
 
     public List<Program> getAll() {
-        String jpql = "select distinct p from Program p";
+        String jpql = "select p from Program p";
         // String jpql = "select distinct p.name from Program p";
         return entityManager.createQuery(jpql, Program.class).getResultList();
     }

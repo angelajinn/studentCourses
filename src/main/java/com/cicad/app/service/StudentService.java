@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @Transactional
@@ -18,6 +19,10 @@ public class StudentService {
 	public Student get(Integer id) {
 		return studentRepository.get(id);
 	}
+
+    public List<Student> getAll() {
+        return studentRepository.getAll();
+    }
 
 	public Student create(Student sourceStudent) {
 		Student actualStudent = new Student();
@@ -31,7 +36,7 @@ public class StudentService {
             actualStudent.setGpa(sourceStudent.getGpa());
         }
         actualStudent.setProgram(sourceStudent.getProgram());
-        actualStudent.setStudentCourses(sourceStudent.getStudentCourses());
+        actualStudent.setCourses(sourceStudent.getCourses());
 		return studentRepository.create(actualStudent);
 	}
 
@@ -43,9 +48,12 @@ public class StudentService {
             existingStudent.setDateOfBirth(sourceStudent.getDateOfBirth());
             existingStudent.setGpa(sourceStudent.getGpa());
             existingStudent.setProgram(sourceStudent.getProgram());
-            existingStudent.setStudentCourses(sourceStudent.getStudentCourses());
+            existingStudent.setCourses(sourceStudent.getCourses());
        }
        return studentRepository.update(existingStudent);
     }
 
+    public void delete(Integer id) {
+        studentRepository.delete(id);
+    }
 }

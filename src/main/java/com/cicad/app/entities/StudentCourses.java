@@ -1,5 +1,7 @@
 package com.cicad.app.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 import java.io.Serial;
@@ -20,10 +22,12 @@ public class StudentCourses implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "STUDENT_ID")
+    @JsonIgnoreProperties({"courses"})
     private Student student;
 
     @ManyToOne
     @JoinColumn(name = "COURSE_ID")
+    @JsonIgnoreProperties({"students"})
     private Course course;
 
     public Integer getId() { return id; }
