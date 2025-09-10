@@ -86,10 +86,11 @@
           </div>
         </div>
         <button type="submit">Update Student</button>
+        <button type="button" @click="cancelUpdateStudent">Cancel</button>
       </form>
     </div>
 
-    <div class="create-form" v-if="isEditCourse">
+    <div class="create-form" v-if="coursesEdited">
       <h3>Edit Courses</h3>
       <form @submit.prevent="updateCourses">
         <div class="form-row">
@@ -102,6 +103,7 @@
           </div>
         </div>
         <button type="submit">Update Courses</button>
+        <button type="button" @click="cancelUpdateCourses">Cancel</button>
       </form>
     </div>
 
@@ -137,11 +139,11 @@ export default {
       coursesToAdd: [],
       studentId: '',
       editingStudent: null,
-      isEditCourse: false,
       editingCourses: {
         studentId: '',
         course: [],
       },
+      coursesEdited: false,
       studentCreated: false,
       studentUpdated: false,
     }
@@ -233,8 +235,11 @@ export default {
       this.studentUpdated = true;
       this.editingStudent = null;
     },
+    cancelUpdateStudent() {
+      this.editingStudent = null;
+    },
     async editCourses(student) {
-      this.isEditCourse = true;
+      this.coursesEdited = true;
       this.editingCourses.studentId = student.id;
       await this.fetchEnrolledCourses(student.id);
       this.editingCourses.course = this.getStudentEnrolledCourses();
@@ -253,7 +258,10 @@ export default {
         }),
       })
       await response.json();
-      this.isEditCourse = false;
+      this.coursesEdited = false;
+    },
+    cancelUpdateCourses() {
+      this.coursesEdited = false;
     },
     deleteStudent(student) {
       fetch(`/api/student/${student.id}`, {
