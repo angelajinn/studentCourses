@@ -1,5 +1,6 @@
 package com.cicad.app.service;
 
+import com.cicad.app.entities.Course;
 import com.cicad.app.entities.StudentCourses;
 import com.cicad.app.repository.StudentCoursesRepository;
 import jakarta.transaction.Transactional;
@@ -19,7 +20,9 @@ public class StudentCoursesService {
         studentCoursesRepository.create(studentId, courseIds);
     }
 
-
+    public List<Course> update(Integer studentId, List<Integer> courseIds) {
+        return studentCoursesRepository.update(studentId, courseIds);
+    }
 
 
 }

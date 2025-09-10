@@ -1,5 +1,6 @@
 package com.cicad.app.service;
 
+import com.cicad.app.entities.Course;
 import com.cicad.app.entities.Student;
 import com.cicad.app.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,10 @@ public class StudentService {
 
     public List<Student> getAll() {
         return studentRepository.getAll();
+    }
+
+    public List<Course> getEnrolledCourses(Integer id) {
+        return studentRepository.getEnrolledCourses(id);
     }
 
 	public Student create(Student sourceStudent) {
@@ -48,7 +53,6 @@ public class StudentService {
             existingStudent.setDateOfBirth(sourceStudent.getDateOfBirth());
             existingStudent.setGpa(sourceStudent.getGpa());
             existingStudent.setProgram(sourceStudent.getProgram());
-            existingStudent.setCourses(sourceStudent.getCourses());
        }
        return studentRepository.update(existingStudent);
     }

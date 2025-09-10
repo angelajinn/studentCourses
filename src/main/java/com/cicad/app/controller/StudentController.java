@@ -24,15 +24,23 @@ public class StudentController {
 	}
 
     @RequestMapping(value="/", method = RequestMethod.GET)
-    public Object getAll() { return studentService.getAll(); }
+    public Object getAll() {
+        return studentService.getAll();
+    }
+
+    @RequestMapping(value = "/{id}/enrolledCourses", method = RequestMethod.GET)
+    public Object getEnrolledCourses(@PathVariable Integer id) {
+        return studentService.getEnrolledCourses(id);
+    }
 
 	@RequestMapping(method = RequestMethod.POST)
 	public Object create(@RequestBody Student sourceStudent) {
 		return studentService.create(sourceStudent);
 	}
 
-    @RequestMapping(method = RequestMethod.PUT)
-    public Object update(@RequestBody Student sourceStudent) {
+    @RequestMapping(value = "/{id}", method = RequestMethod.PUT)
+    public Object update(@PathVariable Integer id, @RequestBody Student sourceStudent) {
+        sourceStudent.setId(id);
         return studentService.update(sourceStudent);
     }
 

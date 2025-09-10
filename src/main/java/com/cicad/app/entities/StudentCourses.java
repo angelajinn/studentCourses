@@ -22,12 +22,12 @@ public class StudentCourses implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "STUDENT_ID")
-    @JsonIgnoreProperties({"courses"})
+    @JsonIgnoreProperties({"courses", "program"})
     private Student student;
 
     @ManyToOne
     @JoinColumn(name = "COURSE_ID")
-    @JsonIgnoreProperties({"students"})
+    @JsonIgnoreProperties({"students", "program"})
     private Course course;
 
     public Integer getId() { return id; }

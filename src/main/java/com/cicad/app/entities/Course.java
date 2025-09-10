@@ -24,7 +24,7 @@ public class Course implements Serializable {
     private String name;
 
     @OneToMany(mappedBy = "course")
-    @JsonIgnoreProperties({"course"})
+    @JsonIgnoreProperties({"course", "studentCourses"})
     private List<StudentCourses> students;
 
     public Integer getId() { return id; }

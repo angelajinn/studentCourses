@@ -28,4 +28,9 @@ public class StudentCoursesController {
         studentCoursesService.create(studentId, request.getCourseIds());
     }
 
+    @RequestMapping(value="{studentId}/update", method = RequestMethod.PUT)
+    public List<Course> update(@PathVariable Integer studentId, @RequestBody StudentCourseRequest request) {
+        return studentCoursesService.update(studentId, request.getCourseIds());
+    }
+
 }
