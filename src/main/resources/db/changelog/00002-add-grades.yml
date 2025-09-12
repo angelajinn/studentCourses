@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-grades
+      preConditions:
+        - onFail: MARK_RAN
+      author: APP
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE STUDENT_COURSES
+                ADD GRADE INTEGER; 

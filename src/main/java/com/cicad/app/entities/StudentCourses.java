@@ -30,6 +30,9 @@ public class StudentCourses implements Serializable {
     @JsonIgnoreProperties({"students", "program"})
     private Course course;
 
+    @Column(name = "GRADE")
+    private Double grade;
+
     public Integer getId() { return id; }
 
     public void setId(Integer id) { this.id = id; }
@@ -41,4 +44,8 @@ public class StudentCourses implements Serializable {
     public Course getCourse() { return course; }
 
     public void setCourse(Course course) { this.course = course; }
+
+    public Double getGrade() { return grade; }
+
+    public void setGrade(Double grade) { this.grade = grade; }
 }

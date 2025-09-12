@@ -2,6 +2,8 @@ package com.cicad.app.service;
 
 import com.cicad.app.entities.Course;
 import com.cicad.app.entities.Student;
+import com.cicad.app.entities.StudentFilter;
+import com.cicad.app.repository.StudentCoursesRepository;
 import com.cicad.app.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,9 @@ public class StudentService {
 
 	@Autowired
 	private StudentRepository studentRepository;
+
+    @Autowired
+    private StudentCoursesRepository studentCoursesRepository;
 
 	public Student get(Integer id) {
 		return studentRepository.get(id);
@@ -58,6 +63,15 @@ public class StudentService {
     }
 
     public void delete(Integer id) {
+        studentCoursesRepository.delete(id);
         studentRepository.delete(id);
+    }
+
+    public List<Student> searchByName(String input) {
+        return studentRepository.searchByName(input);
+    }
+
+    public List<Student> filter(StudentFilter studentFilter) {
+        return studentRepository.filter(studentFilter);
     }
 }

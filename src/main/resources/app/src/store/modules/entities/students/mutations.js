@@ -4,5 +4,11 @@ export default {
     },
     setEnrolledCourses(state, enrolledCourses) {
         state.studentEnrolledCourses = enrolledCourses;
+    },
+    setFilteredStudents(state, filteredStudents) {
+        state.filteredStudents = filteredStudents;
+    },
+    setStudentById(state, student) {
+        state.studentById = student;
     }
 }

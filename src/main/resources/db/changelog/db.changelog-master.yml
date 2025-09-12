@@ -1,3 +1,7 @@
 databaseChangeLog:
   - include:
       file: db/changelog/00001-create-tables.yml
+  - include:
+      file: db/changelog/00002-add-grades.yml
+  - include:
+      file: db/changelog/00003-alter-grades.yml

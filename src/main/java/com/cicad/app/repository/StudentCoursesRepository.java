@@ -5,11 +5,13 @@ import com.cicad.app.entities.Course;
 import com.cicad.app.entities.StudentCourses;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 @Transactional
@@ -22,8 +24,9 @@ public class StudentCoursesRepository {
         return entityManager.find(StudentCourses.class, id);
     }
 
-    public void create(Integer studentId, List<Integer> courseIds) {
+    public List<StudentCourses> create(Integer studentId, List<Integer> courseIds) {
         Student student = entityManager.find(Student.class, studentId);
+        List<StudentCourses> created = new ArrayList<>();
 
         for (Integer courseId : courseIds){
             Course course = entityManager.find(Course.class, courseId);
@@ -32,7 +35,9 @@ public class StudentCoursesRepository {
             studentCourses.setStudent(student);
             studentCourses.setCourse(course);
             entityManager.persist(studentCourses);
+            created.add(studentCourses);
         }
+        return created;
     }
 // make this return something so that i can return json in the action
     public List<Course> update(Integer studentId, List<Integer> courseIds) {
@@ -67,4 +72,42 @@ public class StudentCoursesRepository {
                 .setParameter("studentId", studentId)
                 .getResultList();
     }
+
+    public List<StudentCourses> addGrades(Integer studentId, Map<Integer, Double>grades) {
+        // Student student = entityManager.find(Student.class, studentId);
+        List<StudentCourses> created = new ArrayList<>();
+
+        for (Map.Entry<Integer,Double> entry : grades.entrySet()) {
+            Integer courseId = entry.getKey();
+            Double grade = entry.getValue();
+            if (grade < 0 ) {
+                grade = 0.0;
+            }
+            if (grade > 100) {
+                grade = 100.0;
+            }
+            TypedQuery<StudentCourses> query =
+                    entityManager.createQuery("SELECT sc from StudentCourses sc WHERE sc.student.id = :studentId AND sc.course.id = :courseId",StudentCourses.class);
+            query.setParameter("studentId", studentId);
+            query.setParameter("courseId", courseId);
+
+            List <StudentCourses> results = query.getResultList();
+            results.get(0).setGrade(grade);
+
+            created.add(results.get(0));
+            // create check is results is empty?
+        }
+        return created;
+    }
+
+    public void delete(Integer studentId) {
+        String jpql = "Select sc from  StudentCourses sc where sc.student.id = :studentId";
+        List<StudentCourses> query = entityManager.createQuery(jpql, StudentCourses.class)
+                .setParameter("studentId", studentId)
+                .getResultList();
+        for (StudentCourses sc : query) {
+            entityManager.remove(sc);
+        }
+    }
+
 }

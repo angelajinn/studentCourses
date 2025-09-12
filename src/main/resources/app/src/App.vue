@@ -1,131 +1,247 @@
 <template>
   <div>
-    <div class="create-form" v-if="!studentCreated">
-      <form @submit.prevent="createStudent">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="firstName">First name:</label>
-            <input type="text" required placeholder="first name..." v-model="newStudent.firstName">
-          </div>
-
-          <div class="form-group">
-            <label for="lastName">Last name:</label>
-            <input type="text" placeholder="last name..." v-model="newStudent.lastName">
-          </div>
-
-          <div class="form-group">
-            <label for="dateOfBirth">Date of birth:</label>
-            <input type="date" placeholder="dob..." v-model="newStudent.dateOfBirth">
-          </div>
-
-          <div class="form-group">
-            <label for="gpa">GPA:</label>
-            <input type="number" placeholder="gpa..." v-model="newStudent.gpa">
-          </div>
-
-          <div class="form-group">
-            <label for="program">Program:</label>
-            <select v-model="newStudent.program">
-              <option disabled value="">Select program</option>
-              <option v-for="program in this.getAllPrograms()" :key="program.id" :value="program.id">
-                {{ program.name }}
-              </option>
-            </select>
-          </div>
-
-        </div>
-        <button type="submit">Next</button>
-      </form>
-    </div>
-
-    <div class="addCourses" v-if="studentCreated">
-      <form @submit.prevent="enrollCourses">
-        <div class="form-group">
-          <label for="courses">Course(s):</label>
-          <multiselect v-model="coursesToAdd" :options="this.getAllCourses()" :searchable="true"
-                       :multiple="true" :close-on-select="false" :preserve-search="true"
-                       placeholder="Select course(s)" label="name" track-by="id"
+    <div class = "topbar">
+      <Menu />
+      <div class ="search-bar">
+        <button class="search-button" @click="searchStudentByName">
+          <img src="http://localhost:3000/assets/search.png" alt="" class="icon" />
+        </button>
+        <div class ="search-input">
+          <input type="text" v-model="searchStudentNameInput"
+                 placeholder="Search for students..."
+                 @input="searchStudentByName"
           />
+          <ul v-if="searchStudentNameInput.trim().length > 0">
+            <li v-for="s in searchedStudents" :key="s.id">
+              {{ s.firstName }} {{ s.lastName }}
+            </li>
+            <li v-if="searchedStudents.length === 0">
+              <p>No results</p>
+            </li>
+          </ul>
         </div>
-        <button type="submit">Create Student</button>
-      </form>
+      </div>
     </div>
 
-    <div class="create-form" v-if="editingStudent">
-      <h3>Edit Student</h3>
-      <form @submit.prevent="updateStudent">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="firstName">First name:</label>
-            <input type="text" required placeholder="first name..." v-model="editingStudent.firstName">
-          </div>
-
-          <div class="form-group">
-            <label for="lastName">Last name:</label>
-            <input type="text" placeholder="last name..." v-model="editingStudent.lastName">
-          </div>
-
-          <div class="form-group">
-            <label for="dateOfBirth">Date of birth:</label>
-            <input type="date" placeholder="dob..." v-model="editingStudent.dateOfBirth">
-          </div>
-
-          <div class="form-group">
-            <label for="gpa">GPA:</label>
-            <input type="number" placeholder="gpa..." v-model="editingStudent.gpa">
-          </div>
-
-          <div class="form-group">
-            <label for="program">Program:</label>
-            <select v-model="editingStudent.program">
-              <option disabled value="">Select program</option>
-              <option v-for="program in this.getAllPrograms()" :key="program.id" :value="program.id">
-                {{ program.name }}
-              </option>
-            </select>
-          </div>
+    <div class="content">
+      <div class="page-name">Students</div>
+      <div class="filters">
+        <h3>Filter by:</h3>
+        <div class="filter-fields">
+          <input class="form-control" v-model="filter.firstName" placeholder="first name" @input="this.fetchFilteredStudents(this.filter)"/>
+          <input class="form-control" v-model="filter.lastName" placeholder="last name" @input="this.fetchFilteredStudents(this.filter)"/>
+          <input class="form-control" v-model="filter.gpa" placeholder="gpa" @input="this.fetchFilteredStudents(this.filter)"/>
+          <button class="addStudent-button" @click="createStudentModal = true">
+            +
+          </button>
         </div>
-        <button type="submit">Update Student</button>
-        <button type="button" @click="cancelUpdateStudent">Cancel</button>
-      </form>
-    </div>
+      </div>
 
-    <div class="create-form" v-if="coursesEdited">
-      <h3>Edit Courses</h3>
-      <form @submit.prevent="updateCourses">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="courses">Course(s):</label>
-            <multiselect v-model="editingCourses.course" :options="this.getAllCourses()" :searchable="true"
-                         :multiple="true" :close-on-select="false" :preserve-search="true"
-                         placeholder="Select course(s)" label="name" track-by="id"
-            />
-          </div>
+      <div class="middle-wrapper">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+            <tr>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Date of Birth</th>
+              <th>GPA</th>
+              <th>Program</th>
+              <th>Courses</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr v-for="s in this.getFilteredStudents().slice().reverse()" :key="s.id">
+              <td>{{ s.firstName }}</td>
+              <td>{{ s.lastName }}</td>
+              <td>{{ s.dateOfBirth }}</td>
+              <td>{{ s.gpa }}</td>
+              <td>{{ s.program ? s.program.name : 'N/A' }}</td> <!-- Handle Program association -->
+              <td>
+                <ul>
+                  <li v-for="course in s.courses" :key="course.id">
+                    {{course.course.name}}
+                  </li>
+                </ul>
+              </td>
+              <td>
+                <button @click="editStudent(s)">Edit Student</button>
+                <button @click="editCourses(s)">Edit Courses</button>
+                <button @click="editGrades(s)">Edit Grades</button>
+                <button @click="deleteStudent(s)">Delete Student</button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
         </div>
-        <button type="submit">Update Courses</button>
-        <button type="button" @click="cancelUpdateCourses">Cancel</button>
-      </form>
+
+        <div class="form-wrapper">
+          <div class="create-student-form" v-if="!studentCreated && createStudentModal">
+            <h3>Create Student</h3>
+            <form @submit.prevent="createStudent">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="firstName">First name:</label>
+                  <input type="text" required placeholder="first name..." v-model="newStudent.firstName">
+                </div>
+
+                <div class="form-group">
+                  <label for="lastName">Last name:</label>
+                  <input type="text" placeholder="last name..." v-model="newStudent.lastName">
+                </div>
+
+                <div class="form-group">
+                  <label for="dateOfBirth">Date of birth:</label>
+                  <input type="date" placeholder="dob..." v-model="newStudent.dateOfBirth">
+                </div>
+
+                <div class="form-group">
+                  <label for="gpa">GPA:</label>
+                  <input type="number" placeholder="gpa..." v-model="newStudent.gpa">
+                </div>
+
+                <div class="form-group">
+                  <label for="program">Program:</label>
+                  <select v-model="newStudent.program">
+                    <option disabled value="">Select program</option>
+                    <option v-for="program in this.getAllPrograms()" :key="program.id" :value="program.id">
+                      {{ program.name }}
+                    </option>
+                  </select>
+                </div>
+
+              </div>
+              <button type="submit">Create Student</button>
+              <button class="cancel-button" @click="createStudentModal = false">
+                Cancel
+              </button>
+            </form>
+          </div>
+
+          <div class="addCourses" v-if="studentCreated && addCoursesModal && !coursesAdded">
+            <h3>Add Courses</h3>
+            <form @submit.prevent="enrollCourses">
+              <div class="form-group">
+                <label for="courses">Course(s):</label>
+                <multiselect v-model="coursesToAdd" :options="this.getAllCourses()" :searchable="true"
+                             :multiple="true" :close-on-select="false" :preserve-search="true"
+                             placeholder="Select course(s)" label="name" track-by="id"
+                />
+              </div>
+              <button type="submit">Add Courses</button>
+              <button class="cancel-button" @click="addCoursesModal = false">
+                Cancel
+              </button>
+            </form>
+          </div>
+
+          <div class="addGrades" v-if="studentCreated && coursesAdded && addGradesModal && this.getStudentEnrolledCourses().length > 0">
+            <h3>Add Grades</h3>
+            <form @submit.prevent="addGrades">
+              <div class="form-group">
+                <label v-for="course in this.getStudentEnrolledCourses()" :key="course.id" class="grade-input">
+                  {{ course.name }}
+                  <input type="number" placeholder="grade..." v-model="gradesToAdd[course.id]">
+                </label>
+              </div>
+              <button type="submit">Submit Grades</button>
+              <button class="cancel-button" @click="addGradesModal = false">
+                Cancel
+              </button>
+            </form>
+          </div>
+
+          <div class="create-form" v-if="editingStudent">
+            <h3>Edit Student</h3>
+            <form @submit.prevent="updateStudent">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="firstName">First name:</label>
+                  <input type="text" required placeholder="first name..." v-model="editingStudent.firstName">
+                </div>
+
+                <div class="form-group">
+                  <label for="lastName">Last name:</label>
+                  <input type="text" placeholder="last name..." v-model="editingStudent.lastName">
+                </div>
+
+                <div class="form-group">
+                  <label for="dateOfBirth">Date of birth:</label>
+                  <input type="date" placeholder="dob..." v-model="editingStudent.dateOfBirth">
+                </div>
+
+                <div class="form-group">
+                  <label for="gpa">GPA:</label>
+                  <input type="number" placeholder="gpa..." v-model="editingStudent.gpa">
+                </div>
+
+                <div class="form-group">
+                  <label for="program">Program:</label>
+                  <select v-model="editingStudent.program">
+                    <option disabled value="">Select program</option>
+                    <option v-for="program in this.getAllPrograms()" :key="program.id" :value="program.id">
+                      {{ program.name }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit">Update Student</button>
+              <button type="button" @click="cancelUpdateStudent">Cancel</button>
+            </form>
+          </div>
+
+          <div class="create-form" v-if="coursesEdited">
+            <h3>Edit Courses</h3>
+            <form @submit.prevent="updateCourses">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="courses">Course(s):</label>
+                  <multiselect v-model="editingCourses.course" :options="this.getAllCourses()" :searchable="true"
+                               :multiple="true" :close-on-select="false" :preserve-search="true"
+                               placeholder="Select course(s)" label="name" track-by="id"
+                  />
+                </div>
+              </div>
+              <button type="submit">Update Courses</button>
+              <button type="button" @click="cancelUpdateCourses">Cancel</button>
+            </form>
+          </div>
+
+          <div class="create-form" v-if="gradesEdited">
+            <h3>Edit Grades</h3>
+            <form @submit.prevent="updateGrades">
+              <div class="form-row">
+                <div class="form-group">
+                  <label v-for="course in this.getStudentEnrolledCourses()" :key="course.id" class="grade-input">
+                    {{ course.name }}
+                    <input type="number" placeholder="grade..." v-model="gradesToAdd[course.id]">
+                  </label>
+                </div>
+                <button type="submit">Update Grades</button>
+                <button class="cancel-button" @click="cancelUpdateGrades = false">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
     </div>
 
-    <div>
-      <li v-for="s in this.getAllStudents().slice().reverse()">
-        {{ s.firstName }} {{ s.lastName }}
-        <button @click="editStudent(s)">Edit Student</button>
-        <button @click="editCourses(s)">Edit Courses</button>
-        <button @click="deleteStudent(s)">Delete Student</button>
-      </li>
-    </div>
   </div>
 </template>
 <script>
 
 import Multiselect from "vue-multiselect";
+import Menu from "./Menu.vue";
 import "vue-multiselect/dist/vue-multiselect.min.css";
 import {mapActions, mapGetters, mapMutations} from "vuex";
 
 export default {
   name: "App",
-  components: {Multiselect},
+  components: {Multiselect, Menu},
   data() {
     return {
       newStudent: {
@@ -136,22 +252,43 @@ export default {
         program: '',
         course: [],
       },
+      filter: {
+        firstName: '',
+        lastName: '',
+        gpa: '',
+        program:'',
+        // course: '',
+      },
       coursesToAdd: [],
+      gradesToAdd: {},
       studentId: '',
       editingStudent: null,
       editingCourses: {
         studentId: '',
         course: [],
       },
+      editingGrades: {
+        studentId: '',
+        grade: [],
+      },
+      createStudentModal: false,
+      addCoursesModal: false,
+      coursesAdded: false,
+      addGradesModal: false,
       coursesEdited: false,
+      gradesEdited: false,
       studentCreated: false,
       studentUpdated: false,
-    }
+
+      searchStudentNameInput: '',
+      searchedStudents: []
+    };
   },
   created() {
     this.fetchStudents();
     this.fetchPrograms();
     this.fetchCourses();
+    this.fetchFilteredStudents(this.filter);
   },
   methods: {
     ...mapActions("programs", [
@@ -168,11 +305,15 @@ export default {
     ]),
     ...mapActions("students", [
         "fetchStudents",
-        "fetchEnrolledCourses"
+        "fetchEnrolledCourses",
+        "fetchFilteredStudents",
+        "fetchStudentById"
     ]),
     ...mapGetters("students", [
         "getAllStudents",
-        "getStudentEnrolledCourses"
+        "getStudentEnrolledCourses",
+        "getFilteredStudents",
+        "getStudentById"
     ]),
     async createStudent() {
       let response = await fetch("/api/student", {
@@ -195,8 +336,8 @@ export default {
       const data = await response.json();
       this.studentId = data.id;
       this.studentCreated = true;
+      this.addCoursesModal = true;
       this.newStudent = {firstName:'', lastName: '', dateOfBirth: '', gpa: '', program: '', course: []};
-      // this.createdStudents.push(await response.json());
     },
     async enrollCourses() {
       let response = await fetch(`/api/studentCourses/${this.studentId}/create`, {
@@ -208,10 +349,26 @@ export default {
           courseIds: this.coursesToAdd.map((course) => course.id)
         }),
       })
-      await response.text();
-        this.coursesToAdd = [];
-        this.studentCreated = false;
-        this.fetchStudents();
+      await response.json();
+      this.coursesToAdd = [];
+      this.addGradesModal = true;
+      this.coursesAdded = true;
+      this.fetchStudents();
+      await this.fetchFilteredStudents(this.filter);
+      await this.fetchEnrolledCourses(this.studentId);
+    },
+    async addGrades() {
+      let response = await fetch(`/api/studentCourses/${this.studentId}/grade`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(this.gradesToAdd),
+      })
+      await response.json();
+      this.studentCreated = true;
+      this.addGradesModal = false;
+      await this.fetchStudents();
     },
     editStudent(student) {
       this.editingStudent = {...student}; // create a shallow copy (not reference)
@@ -234,6 +391,7 @@ export default {
       await response.json();
       this.studentUpdated = true;
       this.editingStudent = null;
+      await this.fetchFilteredStudents(this.filter);
     },
     cancelUpdateStudent() {
       this.editingStudent = null;
@@ -259,9 +417,19 @@ export default {
       })
       await response.json();
       this.coursesEdited = false;
+      await this.fetchFilteredStudents(this.filter);
     },
     cancelUpdateCourses() {
       this.coursesEdited = false;
+    },
+    async editGrades(student) {
+      this.gradesEdited = true;
+      this.editingGrades.studentId = student.id;
+      await this.fetchEnrolledCourses(student.id);
+      this.editingGrades.course = this.getStudentEnrolledCourses();
+    },
+    async updateGrades() {
+
     },
     deleteStudent(student) {
       fetch(`/api/student/${student.id}`, {
@@ -271,7 +439,140 @@ export default {
         },
       })
       this.fetchStudents();
+      this.fetchFilteredStudents(this.filter);
+    },
+    async searchStudentByName() {
+      if (this.searchStudentNameInput.trim() === "") {
+        this.searchedStudents= [];
+        return;
+      }
+      const response = await fetch(`/api/student/search?input=${this.searchStudentNameInput}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      this.searchedStudents = await response.json();
     },
   }
 }
 </script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+body {
+  font-family: 'Rubik', sans-serif;
+  font-weight: 400;
+}
+
+.topbar{
+  display: flex;
+  gap: 200px;
+}
+
+.search-bar {
+  width: 1200px;
+  display: flex;
+  position: relative;
+  align-items: center;
+}
+
+.search-button {
+  height: 55px;
+  width: 55px;
+  border-radius: 50px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: white;
+
+  border: none;
+  margin-right: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.search-input {
+  flex: 1;
+  position: relative;
+}
+
+.search-input input {
+  height: 55px;
+  width: 100%;
+  border-radius: 20px;
+  padding: 0 20px;
+  border: none;
+  outline: none;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.search-input ul {
+  list-style: none;
+  position: absolute;
+  top: 39px;
+  width: 100%;
+  background: white;
+  border-radius: 0px;
+  max-height: 150px;
+  overflow-y: auto;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.content {
+  margin-left: 185px;
+  padding: 20px;
+}
+
+.page-name{
+  font-size: 50px;
+  font-weight: bold;
+  color: #275E8B;
+}
+
+.middle-wrapper {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.table-wrapper {
+  width: 100%;
+  max-width: 1240px;
+  max-height: 670px; /* Maximum height */
+  overflow-y: auto; /* Enable scrolling for excess rows */
+  display: flex;
+  border-radius: 15px;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed; /* Prevents column resizing based on content */
+  border-collapse: collapse;
+  background-color: white;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background-color: #b3dcfe;
+  z-index: 1;
+  height: 50px;
+}
+
+td, td {
+  padding: 8px;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.form-wrapper {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  flex: 1;
+}
+
+
+</style>

@@ -13,4 +13,25 @@ export default {
               context.commit("setEnrolledCourses", data);
           });
     },
+    fetchFilteredStudents(context, filters) {
+        return fetch(`/api/student/filter`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(filters)
+        })
+            .then(response => response.json())
+            .then(data => {
+                context.commit("setFilteredStudents", data);
+            });
+    },
+    fetchStudentById(context, id) {
+        return fetch(`/api/student/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                context.commit("setStudentById", data);
+            });
+    }
+
 }

@@ -1,8 +1,6 @@
 package com.cicad.app.repository;
 
-import com.cicad.app.entities.Course;
-import com.cicad.app.entities.Student;
-import com.cicad.app.entities.StudentCourses;
+import com.cicad.app.entities.*;
 import com.cicad.app.entities.StudentCourses;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -62,6 +60,53 @@ public class StudentRepository {
     public void delete(Integer id) {
         Student student = entityManager.find(Student.class, id);
         entityManager.remove(student);
+    }
+
+    public List<Student> searchByName(String input) {
+        String jpql = "Select s from Student s where lower(s.firstName) like lower (:input) or lower(s.lastName) like lower (:input)";
+        return entityManager.createQuery(jpql, Student.class)
+                .setParameter("input", "%" + input + "%") // % allows for substring searching
+                .getResultList();
+    }
+
+    public List<Student> filter(StudentFilter studentFilter) {
+        StringBuilder jpql = new StringBuilder("Select s from Student s WHERE 1=1");
+
+        if (studentFilter.getFirstName() != null && !studentFilter.getFirstName().trim().isEmpty()) {
+            jpql.append(" AND LOWER(s.firstName) LIKE LOWER(:firstName)");
+        }
+
+        if (studentFilter.getLastName() != null  && !studentFilter.getLastName().trim().isEmpty()) {
+            jpql.append(" AND LOWER(s.lastName) LIKE LOWER(:lastName)");
+        }
+
+        if (studentFilter.getGpa() != null) {
+            jpql.append(" AND s.gpa = :gpa");
+        }
+
+        if (studentFilter.getProgramId() != null) {
+            jpql.append(" AND s.program.id = :programId");
+        }
+
+        TypedQuery<Student> query = entityManager.createQuery(jpql.toString(), Student.class);
+
+        if (studentFilter.getFirstName() != null && !studentFilter.getFirstName().trim().isEmpty()) {
+            query.setParameter("firstName", "%" + studentFilter.getFirstName().toLowerCase() + "%");
+        }
+
+        if (studentFilter.getLastName() != null && !studentFilter.getLastName().trim().isEmpty()) {
+            query.setParameter("lastName", "%" + studentFilter.getLastName().toLowerCase() + "%");
+        }
+
+        if (studentFilter.getGpa() != null) {
+            query.setParameter("gpa", studentFilter.getGpa());
+        }
+
+        if (studentFilter.getProgramId() != null) {
+            query.setParameter("programId", studentFilter.getProgramId());
+        }
+
+        return query.getResultList();
     }
 
 }
