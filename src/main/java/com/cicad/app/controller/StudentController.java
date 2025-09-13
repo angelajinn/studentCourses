@@ -35,6 +35,11 @@ public class StudentController {
         return studentService.getEnrolledCourses(id);
     }
 
+    @RequestMapping(value = "/{id}/studentCourses", method = RequestMethod.GET)
+    public Object getStudentCourses(@PathVariable Integer id) {
+        return studentService.getStudentCourses(id);
+    }
+
     @RequestMapping(method = RequestMethod.POST)
     public Object create(@RequestBody Student sourceStudent) {
         return studentService.create(sourceStudent);

@@ -2,6 +2,7 @@ package com.cicad.app.service;
 
 import com.cicad.app.entities.Course;
 import com.cicad.app.entities.Student;
+import com.cicad.app.entities.StudentCourses;
 import com.cicad.app.entities.StudentFilter;
 import com.cicad.app.repository.StudentCoursesRepository;
 import com.cicad.app.repository.StudentRepository;
@@ -34,6 +35,8 @@ public class StudentService {
         return studentRepository.getEnrolledCourses(id);
     }
 
+    public List<StudentCourses> getStudentCourses(Integer id) { return studentRepository.getStudentCourses(id); }
+
 	public Student create(Student sourceStudent) {
 		Student actualStudent = new Student();
 		actualStudent.setFirstName(sourceStudent.getFirstName());
@@ -63,7 +66,7 @@ public class StudentService {
     }
 
     public void delete(Integer id) {
-        studentCoursesRepository.delete(id);
+        studentCoursesRepository.deleteByStudent(id);
         studentRepository.delete(id);
     }
 

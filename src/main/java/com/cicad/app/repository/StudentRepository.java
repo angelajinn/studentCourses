@@ -35,6 +35,14 @@ public class StudentRepository {
                 .getResultList();
     }
 
+    public List<StudentCourses> getStudentCourses(Integer id) {
+        String jpql = "select sc from StudentCourses sc where sc.student.id = :id";
+
+        return entityManager.createQuery(jpql, StudentCourses.class)
+                .setParameter("id", id)
+                .getResultList();
+    }
+
 //    public List<Course> getEnrolledCourses(Integer id) {
 //        String jpql = "select sc from StudentCourses sc where sc.student = :id";
 //        List<StudentCourses> temp = entityManager.createQuery(jpql, StudentCourses.class)

@@ -3,4 +3,5 @@ export default {
     studentEnrolledCourses: [],
     filteredStudents: [],
     studentById: '',
+    studentCourses: [],
 }

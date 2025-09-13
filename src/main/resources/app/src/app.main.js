@@ -1,6 +1,6 @@
 import {createApp, defineAsyncComponent} from "vue";
-const App = defineAsyncComponent(() => import("./App.vue"));
-
+//const App = defineAsyncComponent(() => import("./Students.vue"));
+import App from "./App.vue";
 import router from "./router/app-router";
 import store from "./store/store";
 

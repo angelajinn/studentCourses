@@ -10,5 +10,8 @@ export default {
     },
     setStudentById(state, student) {
         state.studentById = student;
+    },
+    setStudentCourses(state, studentCourses) {
+        state.studentCourses = studentCourses;
     }
 }

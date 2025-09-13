@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: average-grade-number-enrolled
+      preConditions:
+        - onFail: MARK_RAN
+      author: APP
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE COURSES
+                DROP COLUMN AVERAGE_GRADE; 
+              ALTER TABLE COURSES
+                DROP COLUMN NUMBER_OF_STUDENTS; 

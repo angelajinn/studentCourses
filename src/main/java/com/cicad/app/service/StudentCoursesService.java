@@ -30,6 +30,6 @@ public class StudentCoursesService {
     }
 
     public void delete(Integer studentId) {
-        studentCoursesRepository.delete(studentId);
+        studentCoursesRepository.deleteByStudent(studentId);
     }
 }

@@ -100,10 +100,20 @@ public class StudentCoursesRepository {
         return created;
     }
 
-    public void delete(Integer studentId) {
+    public void deleteByStudent(Integer studentId) {
         String jpql = "Select sc from  StudentCourses sc where sc.student.id = :studentId";
         List<StudentCourses> query = entityManager.createQuery(jpql, StudentCourses.class)
                 .setParameter("studentId", studentId)
+                .getResultList();
+        for (StudentCourses sc : query) {
+            entityManager.remove(sc);
+        }
+    }
+
+    public void deleteByCourse(Integer courseId) {
+        String jpql = "Select sc from StudentCourses sc where sc.course.id = :courseId";
+        List<StudentCourses> query = entityManager.createQuery(jpql, StudentCourses.class)
+                .setParameter("courseId", courseId)
                 .getResultList();
         for (StudentCourses sc : query) {
             entityManager.remove(sc);

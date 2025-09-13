@@ -15,10 +15,9 @@
       />
     </button>
     <div class="dropdown" :class="{ show: hover || isOpen }">
-      <a href="#">Student</a>
-      <a href="#">Program</a>
-      <a href="#">Courses</a>
-      <a href="#">Professors</a>
+      <a @click.prevent="goToStudents">Student</a>
+      <a @click.prevent="goToCourses">Courses</a>
+      <a @click.prevent="goToPrograms">Programs</a>
     </div>
   </div>
 </template>
@@ -35,7 +34,16 @@
     methods: {
       toggleDropdown() {
         this.isOpen = !this.isOpen;
-      }
+      },
+      goToStudents() {
+        this.$router.push("/students");
+      },
+      goToCourses() {
+        this.$router.push("/courses");
+      },
+      goToPrograms() {
+        this.$router.push("/programs");
+      },
     }
   };
 </script>
@@ -69,7 +77,7 @@ body {
 
 .dropdown {
   background-color: #b3dcfe;
-  height: 201px;
+  height: 160px;
   width: 157px;
   top: 85px;
   border-radius: 9px;
@@ -81,6 +89,7 @@ body {
   overflow: hidden;
   opacity: 0;
   transition: max-height 0.3s ease, opacity 0.3s ease;
+  cursor: pointer;
 }
 
 .dropdown.show {
@@ -93,6 +102,10 @@ body {
   padding: 10px 18px;
   display: block;
   text-decoration: none;
+}
+
+.dropdown a:hover {
+  font-weight: bold;
 }
 
 .dropdown a:first-child{
