@@ -15,5 +15,8 @@ export default {
             [courseId]: data
         };
         console.log(data);
+    },
+    setFilteredCourses(state, filteredCourses) {
+        state.filteredCourses = filteredCourses;
     }
 }

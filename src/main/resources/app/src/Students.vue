@@ -12,7 +12,7 @@
                  @input="searchStudentByName"
           />
           <ul class="search-results" v-if="searchStudentNameInput.trim().length > 0">
-            <li v-for="s in searchedStudents" :key="s.id" class="search-item">
+            <li v-for="s in searchedStudents" :key="s.id" class="search-item" @click="showSelectedStudent(s)">
               <span class="student-name"> {{ s.firstName }} {{ s.lastName }} </span>
             </li>
             <li v-if="searchedStudents.length === 0" class="no-results">
@@ -159,6 +159,18 @@
             </form>
           </div>
 
+          <div class="profile" v-if="showStudentProfile">
+            <h3>Student Info</h3>
+            <p>First Name: {{showStudentProfile.firstName}}</p>
+            <p>Last Name: {{showStudentProfile.lastName}}</p>
+            <p>DOB: {{showStudentProfile.dateOfBirth}}</p>
+            <p>GPA: {{showStudentProfile.gpa}}</p>
+            <p>Program: {{showStudentProfile.program.name }}</p>
+            <button @click="editStudent(showStudentProfile)">Edit Student</button>
+            <button @click="deleteStudent(showStudentProfile)">Delete Student</button>
+            <button @click="showStudentProfile = null">Close</button>
+          </div>
+
           <div class="create-form" v-if="editingStudent">
             <h3>Edit Student</h3>
             <form @submit.prevent="updateStudent">
@@ -286,7 +298,7 @@ export default {
       gradesEdited: false,
       studentCreated: false,
       studentUpdated: false,
-
+      showStudentProfile: null,
       searchStudentNameInput: '',
       searchedStudents: []
     };
@@ -328,6 +340,10 @@ export default {
         "getStudentById",
         "getStudentCourses"
     ]),
+    showSelectedStudent(student) {
+      this.showStudentProfile = student;
+      this.searchStudentNameInput = '';
+    },
     async createStudent() {
       let response = await fetch("/api/student", {
         method: "POST",

@@ -30,7 +30,11 @@
       <div class="filters">
         <h3>Filter by:</h3>
         <div class="filter-fields">
+<!--
           <input class="form-control" v-model="filter.name" placeholder="name" @input="this.fetchFilteredCourses(this.filter)"/>
+-->
+          <input class="form-control" v-model="filter.minAverage" placeholder="min average (0)" @input="this.fetchFilteredCourses(this.filter)"/>
+          <input class="form-control" v-model="filter.maxAverage" placeholder="max average (100)" @input="this.fetchFilteredCourses(this.filter)"/>
         </div>
         <button class="button" @click="createCourseModal = true">Add Course</button>
       </div>
@@ -47,10 +51,10 @@
             </tr>
             </thead>
             <tbody>
-            <tr v-for="c in this.getAllCourses.slice().reverse()" :key="c.id">
+            <tr v-for="c in this.getFilteredCourses.slice().reverse()" :key="c.id">
               <td>{{ c.name }}</td>
               <td>{{ getStudentCount(c.id) }}</td>
-              <td>{{ getAverageGrade(c.id) }}</td>
+              <td>{{ getAverageGrade(c.id)?.toFixed(2) }}</td>
               <td>
                 <div class="action-button-wrapper">
                   <button class="action-button" @click="editCourse(c)">Edit Course</button>
@@ -77,11 +81,11 @@
             </form>
           </div>
 
-          <div class="course-profile" v-if="showCourseProfile">
+          <div class="profile" v-if="showCourseProfile">
             <h3>Course Info</h3>
             <p>Name: {{showCourseProfile.name}}</p>
-            <p> Number of Students Enrolled: {{getStudentCount(showCourseProfile.id)}} </p>
-            <p> Average Grade: {{getAverageGrade(showCourseProfile.id)}} </p>
+            <p>Number of Students Enrolled: {{this.getStudentCount(showCourseProfile.id)}} </p>
+            <p>Average Grade: {{this.getAverageGrade(showCourseProfile.id)}} </p>
             <button @click="editCourse(showCourseProfile)">Edit</button>
             <button @click="showCourseProfile = null">Close</button>
           </div>
@@ -116,7 +120,11 @@ export default {
   data() {
     return {
       filter: {
-        name: ''
+/*
+        name: '',
+*/
+        minAverage: '',
+        maxAverage: '',
       },
       newCourse: {
         name: ''
@@ -131,21 +139,22 @@ export default {
   },
   created() {
     this.fetchCourses();
+    this.fetchFilteredCourses(this.filter);
   },
   computed: {
     ...mapGetters("courses", [
         "getAllCourses",
         "getStudentCount",
-        "getAverageGrade"
+        "getAverageGrade",
+        "getFilteredCourses"
     ])
   },
   methods: {
-    ...mapGetters("courses", [
-    ]),
     ...mapActions("courses", [
         "fetchCourses",
         "fetchStudentCount",
-        "fetchAverageGrade"
+        "fetchAverageGrade",
+        "fetchFilteredCourses"
     ]),
     async searchCourseByName() {
       if (this.searchCourseNameInput.trim() === "") {

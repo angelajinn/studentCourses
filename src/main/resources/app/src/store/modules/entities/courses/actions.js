@@ -23,5 +23,18 @@ export default {
             .then(data => {
                 context.commit("setAverageGrade", {courseId, data});
             });
-    }
+    },
+    fetchFilteredCourses(context, filters) {
+        return fetch(`/api/course/filter`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(filters)
+        })
+            .then(response => response.json())
+            .then(data => {
+                context.commit("setFilteredCourses", data);
+            });
+    },
 }

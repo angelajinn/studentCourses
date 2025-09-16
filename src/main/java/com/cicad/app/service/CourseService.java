@@ -1,6 +1,7 @@
 package com.cicad.app.service;
 
 import com.cicad.app.entities.Course;
+import com.cicad.app.entities.CourseFilter;
 import com.cicad.app.repository.CourseRepository;
 import com.cicad.app.repository.StudentCoursesRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,5 +51,9 @@ public class CourseService {
     public void delete(Integer id) {
         studentCoursesRepository.deleteByCourse(id);
         courseRepository.delete(id);
+    }
+
+    public List<Course> filter(CourseFilter coursefilter) {
+        return studentCoursesRepository.filter(coursefilter);
     }
 }

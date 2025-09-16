@@ -1,6 +1,7 @@
 package com.cicad.app.repository;
 
 import com.cicad.app.entities.Course;
+import com.cicad.app.entities.CourseFilter;
 import com.cicad.app.entities.StudentCourses;
 
 import jakarta.persistence.EntityManager;
@@ -73,4 +74,8 @@ public class CourseRepository {
         Course course = entityManager.find(Course.class, id);
         entityManager.remove(course);
     }
+
+
+
+
 }

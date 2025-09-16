@@ -1,5 +1,6 @@
 export default {
     allCourses: [],
     studentCount: {},
-    averageGrade: {}
+    averageGrade: {},
+    filteredCourses: []
 }

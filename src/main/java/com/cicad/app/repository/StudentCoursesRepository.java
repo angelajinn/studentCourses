@@ -1,5 +1,6 @@
 package com.cicad.app.repository;
 
+import com.cicad.app.entities.CourseFilter;
 import com.cicad.app.entities.Student;
 import com.cicad.app.entities.Course;
 import com.cicad.app.entities.StudentCourses;
@@ -118,6 +119,27 @@ public class StudentCoursesRepository {
         for (StudentCourses sc : query) {
             entityManager.remove(sc);
         }
+    }
+
+    public List<Course> filter(CourseFilter courseFilter) {
+        String jpql = "SELECT c FROM Course c LEFT JOIN StudentCourses sc ON sc.course = c GROUP BY c " +
+                "HAVING AVG(COALESCE(sc.grade, 0)) BETWEEN :min and :max";
+        // we want to left join here since we want courses without any grade entries to have an average of 0 as well
+        if (courseFilter.getMinAverage() != null && courseFilter.getMaxAverage() != null) {
+            return entityManager.createQuery(jpql, Course.class)
+                    .setParameter("min", courseFilter.getMinAverage())
+                    .setParameter("max", courseFilter.getMaxAverage())
+                    .getResultList();
+        } else if (courseFilter.getMinAverage() != null) {
+            return entityManager.createQuery(jpql, Course.class)
+                    .setParameter("min", courseFilter.getMinAverage())
+                    .setParameter("max", 100)
+                    .getResultList();
+        }
+        return entityManager.createQuery(jpql, Course.class)
+                .setParameter("min", 0)
+                .setParameter("max", courseFilter.getMaxAverage())
+                .getResultList();
     }
 
 }

@@ -1,3 +1,6 @@
 export default {
-    allPrograms: []
+    allPrograms: [],
+    programs: [],
+    totalPrograms: 0,
+    studentCount: {}
 }

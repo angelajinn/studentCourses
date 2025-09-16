@@ -1,6 +1,7 @@
 package com.cicad.app.controller;
 
 import com.cicad.app.entities.Course;
+import com.cicad.app.entities.CourseFilter;
 import com.cicad.app.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -51,6 +52,11 @@ public class CourseController {
     @RequestMapping(value="/{id}", method = RequestMethod.DELETE)
     public void delete(@PathVariable Integer id) {
         courseService.delete(id);
+    }
+
+    @RequestMapping(value="/filter", method = RequestMethod.POST)
+    public Object filter(@RequestBody CourseFilter coursefilter) {
+        return courseService.filter(coursefilter);
     }
 
 

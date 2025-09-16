@@ -70,6 +70,16 @@ public class StudentRepository {
         entityManager.remove(student);
     }
 
+    public void removeProgram(Integer programId) {
+        String jpql = "Select s from Student s where program.id = :programId";
+        List<Student> query = entityManager.createQuery(jpql, Student.class)
+                .setParameter("programId", programId)
+                .getResultList();
+        for (Student student : query) {
+            student.setProgram(null);
+        }
+    }
+
     public List<Student> searchByName(String input) {
         String jpql = "Select s from Student s where lower(s.firstName) like lower (:input) or lower(s.lastName) like lower (:input)";
         return entityManager.createQuery(jpql, Student.class)
@@ -83,15 +93,12 @@ public class StudentRepository {
         if (studentFilter.getFirstName() != null && !studentFilter.getFirstName().trim().isEmpty()) {
             jpql.append(" AND LOWER(s.firstName) LIKE LOWER(:firstName)");
         }
-
         if (studentFilter.getLastName() != null  && !studentFilter.getLastName().trim().isEmpty()) {
             jpql.append(" AND LOWER(s.lastName) LIKE LOWER(:lastName)");
         }
-
         if (studentFilter.getGpa() != null) {
             jpql.append(" AND s.gpa = :gpa");
         }
-
         if (studentFilter.getProgramId() != null) {
             jpql.append(" AND s.program.id = :programId");
         }
@@ -101,15 +108,12 @@ public class StudentRepository {
         if (studentFilter.getFirstName() != null && !studentFilter.getFirstName().trim().isEmpty()) {
             query.setParameter("firstName", "%" + studentFilter.getFirstName().toLowerCase() + "%");
         }
-
         if (studentFilter.getLastName() != null && !studentFilter.getLastName().trim().isEmpty()) {
             query.setParameter("lastName", "%" + studentFilter.getLastName().toLowerCase() + "%");
         }
-
         if (studentFilter.getGpa() != null) {
             query.setParameter("gpa", studentFilter.getGpa());
         }
-
         if (studentFilter.getProgramId() != null) {
             query.setParameter("programId", studentFilter.getProgramId());
         }
