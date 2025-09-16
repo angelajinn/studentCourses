@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-professor-courses
+      preConditions:
+        - onFail: MARK_RAN
+      author: APP
+      changes:
+        - sql:
+            sql: >
+              IF (NOT EXISTS(SELECT *
+                            FROM INFORMATION_SCHEMA.TABLES
+                            WHERE TABLE_NAME = 'PROFESSOR_COURSES'))
+                  BEGIN
+                       CREATE TABLE PROFESSOR_COURSES
+                      (
+                            ID   INT IDENTITY,
+                            PROFESSOR_ID INT,
+                            COURSE_ID INT,
+                            PRIMARY KEY (ID)
+                      )
+                  END

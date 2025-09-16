@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/00003-alter-grades.yml
   - include:
       file: db/changelog/00004-delete-average-grade-number-enrolled.yml
+  - include:
+      file: db/changelog/00005-create-professor-courses.yml

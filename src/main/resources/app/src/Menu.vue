@@ -14,10 +14,11 @@
           class="icon"
       />
     </button>
-    <div class="dropdown" :class="{ show: hover || isOpen }">
+    <div class="dropdown" :class="{ show: hover || this.isOpen }">
       <a @click.prevent="goToStudents">Student</a>
       <a @click.prevent="goToCourses">Courses</a>
       <a @click.prevent="goToPrograms">Programs</a>
+      <a @click.prevent="goToProfessors">Professors</a>
     </div>
   </div>
 </template>
@@ -43,6 +44,9 @@
       },
       goToPrograms() {
         this.$router.push("/programs");
+      },
+      goToProfessors() {
+        this.$router.push("/professors");
       },
     }
   };
@@ -77,7 +81,7 @@ body {
 
 .dropdown {
   background-color: #b3dcfe;
-  height: 160px;
+  height: 190px;
   width: 157px;
   top: 85px;
   border-radius: 9px;

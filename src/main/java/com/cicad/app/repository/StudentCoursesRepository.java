@@ -54,7 +54,7 @@ public class StudentCoursesRepository {
             // find courses in table the student is not enrolled in -> remove from table
             if (!courseIds.contains(sc.getCourse().getId())) {
                 entityManager.remove(sc);
-                // courses in table the student is 'enrolled in again' -> remove from courseIds
+            // courses in table the student is 'enrolled in again' -> remove from courseIds
             } else {
                 courseIds.remove(sc.getCourse().getId());
             }

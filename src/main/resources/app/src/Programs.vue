@@ -28,7 +28,7 @@
     <div class="content">
       <div class="page-name">Programs</div>
       <div class="filters">
-        <h3>Filter by:</h3>
+<!--        <h3>Filter by:</h3>-->
         <div class="filter-fields">
 <!--
           <input class="form-control" v-model="filter.name" placeholder="name" @input="this.fetchFilteredPrograms(this.filter)"/>

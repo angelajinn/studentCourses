@@ -256,7 +256,7 @@
 import Multiselect from "vue-multiselect";
 import Menu from "./Menu.vue";
 import "vue-multiselect/dist/vue-multiselect.min.css";
-import {mapActions, mapGetters, mapMutations} from "vuex";
+import {mapActions, mapGetters} from "vuex";
 
 export default {
   name: "App",
